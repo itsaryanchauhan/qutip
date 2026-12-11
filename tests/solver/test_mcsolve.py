@@ -467,6 +467,34 @@ def test_target_tol(improved_sampling):
                   options=options, target_tol=1e-6)
     assert res.stats['end_condition'] == 'ntraj reached'
 
+
+@pytest.mark.parametrize("improved_sampling", [True, False])
+def test_relative_target_tol_is_sign_invariant(improved_sampling):
+    # Negating an observable changes neither its standard error nor the
+    # magnitude of its expectation value.
+    observable = qutip.qeye(2) + qutip.num(2)
+    options = {"map": "serial", "improved_sampling": improved_sampling}
+
+    positive, negative = [
+        mcsolve(
+            0 * qutip.qeye(2),
+            qutip.basis(2, 1),
+            np.linspace(0, 1, 11),
+            [qutip.destroy(2)],
+            e_ops=[sign * observable],
+            ntraj=100,
+            target_tol=(0.1537, 0.1),
+            seeds=11,
+            options=options,
+        )
+        for sign in (1, -1)
+    ]
+
+    assert positive.stats["end_condition"] == "target tolerance reached"
+    assert negative.stats["end_condition"] == "target tolerance reached"
+    assert negative.num_trajectories == positive.num_trajectories
+
+
 @pytest.mark.parametrize("improved_sampling", [True, False])
 @pytest.mark.parametrize("mixed_initial_state", [True, False])
 def test_super_H(improved_sampling, mixed_initial_state):

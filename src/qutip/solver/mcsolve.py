@@ -143,7 +143,9 @@ def mcsolve(
         given by ``ntraj``. The error is computed using jackknife resampling.
         ``target_tol`` can be an absolute tolerance or a pair of absolute and
         relative tolerance, in that order. Lastly, it can be a list of pairs of
-        (atol, rtol) for each e_ops.
+        (atol, rtol) for each e_ops. The tolerance is
+        ``atol + rtol * abs(mean)``, where ``mean`` is the estimated
+        expectation value.
 
     timeout : float, optional
         Maximum time for the evolution in second. When reached, no more
@@ -635,7 +637,9 @@ class MCSolver(MultiTrajSolver):
             given by ``ntraj``. The error is computed using jackknife
             resampling. ``target_tol`` can be an absolute tolerance or a pair
             of absolute and relative tolerance, in that order. Lastly, it can
-            be a list of pairs of (atol, rtol) for each e_ops.
+            be a list of pairs of (atol, rtol) for each e_ops. The tolerance is
+            ``atol + rtol * abs(mean)``, where ``mean`` is the estimated
+            expectation value.
 
         seeds : {int, SeedSequence, list}, optional
             Seed or list of seeds for each trajectories.

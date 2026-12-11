@@ -222,7 +222,9 @@ will stop either after all errors bars on expectation values are under ``0.01``,
 trajectories are computed or 10 minutes have passed, whichever comes first. When a
 single values is passed, it is used as the absolute value of the tolerance.
 When a pair of values is passed, it is understood as an absolute and relative
-tolerance pair. For even finer control, one such pair can be passed for each ``e_ops``.
+tolerance pair. The tolerance is ``atol + rtol * abs(mean)``, where ``mean`` is
+the estimated expectation value. For even finer control, one such pair can be
+passed for each observable in ``e_ops``.
 For example:
 
 .. code-block::
@@ -232,8 +234,7 @@ For example:
         (0, 0),
     ])
 
-will stop when the error bars on the expectation values of the first ``e_ops`` are
-under 10% of their average values.
+uses a tolerance of ``1e-5 + 0.1 * abs(mean)`` for the first observable.
 
 If after computation of some trajectories, it is determined that more are needed, it
 is possible to add trajectories to existing result by adding result together:
